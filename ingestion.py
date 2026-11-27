@@ -14,6 +14,10 @@ result = subprocess.run("ss | sed 's/\s\+/\,/g' > data/ss.csv",shell=True, text=
 df = spark.read.csv("data/ss.csv",header=True)
 
 df.printSchema()
-print(df.summary().show())
+#print(df.summary().show(vertical=True, truncate=True))
+df.show(20)
+df.select("Netid").dropDuplicates().show()
+
+df.groupby("Netid").count().show()
 
 #input("Press Enter to stop Spark...")
