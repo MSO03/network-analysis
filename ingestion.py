@@ -54,7 +54,7 @@ ssTransformed.select("PID").show()
 
 result = ssTransformed.join(psTransformed, how="inner", on="PID")
 
-result.show(result.count(),truncate=False)
+result.show(result.count(),truncate=False,vertical=True)
 
 
 
