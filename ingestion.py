@@ -29,7 +29,7 @@ spark = SparkSession.builder \
 
 
 subprocess.run("ss -Hp| sed 's/\s\+/;/g' > data/ss.csv",shell=True, text=True)
-subprocess.run("ps --no-headers -e -o pid,ppid,user,comm | sed 's/\s\+/;/2g' > data/ps.csv",shell=True, text=True)
+subprocess.run("""ps -e -o pid,ppid,user,comm | awk 'BEGIN{OFS=";"} {print $1, $2, $3, $4}' > data/ps.csv""",shell=True, text=True)
 
 ssRaw = (
     spark.read.option("delimiter",";")
@@ -38,9 +38,9 @@ ssRaw = (
     .toDF(*new_columns)
     )
 
-psRaw = (
+psTransformed = (
     spark.read.option("delimiter",";")
-    .csv("data/ps.csv",header=False)
+    .csv("data/ps.csv",header=True)
     )
 
 ssTransformed = ssRaw.withColumn(
@@ -48,9 +48,11 @@ ssTransformed = ssRaw.withColumn(
        regexp_extract(
            col("Process"),'pid=(\d+)',1)
        )
-psTransformed = psRaw.toDF(*ps_columns)
 
-result = psTransformed.join(ssTransformed, how="inner", on="PID")
+psTransformed.select("PID").show()
+ssTransformed.select("PID").show()
+
+result = ssTransformed.join(psTransformed, how="inner", on="PID")
 
 result.show(result.count(),truncate=False)
 
